@@ -1,0 +1,33 @@
+FROM node:20-bookworm-slim AS build
+
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+RUN npm run build && npm run build:server
+
+FROM node:20-bookworm-slim AS runtime
+
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=3001
+ENV ZFLOW_DIST_PATH=/app/dist
+ENV ZFLOW_WORKSPACE_ROOT=/workspace
+ENV ZFLOW_HOME=/root/.zflow-brain
+ENV ZFLOW_PREVIEW_URL=http://localhost:3001
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates curl git ripgrep \
+  && rm -rf /var/lib/apt/lists/* \
+  && npm install -g @openai/codex @anthropic-ai/claude-code
+
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/dist-server ./dist-server
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/package*.json ./
+
+RUN mkdir -p /workspace /root/.zflow-brain /data
+
+EXPOSE 3001
+CMD ["node", "dist-server/index.cjs"]

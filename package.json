@@ -1,0 +1,89 @@
+{
+  "name": "zflow-brain",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "concurrently -n fe,be -c cyan,yellow \"vite --host 127.0.0.1 --port 5173\" \"tsx watch server/index.ts\"",
+    "dev:fe": "vite --host 127.0.0.1 --port 5173",
+    "dev:be": "tsx watch server/index.ts",
+    "dev:electron": "concurrently -n vite,electron -c cyan,yellow \"vite --host 127.0.0.1 --port 5173\" \"wait-on http://127.0.0.1:5173 && electron .\"",
+    "start": "electron .",
+    "build": "tsc -b && vite build",
+    "build:server": "node scripts/build-server.mjs",
+    "build:cloud": "npm run build && npm run build:server",
+    "cloud:connect": "node scripts/connect-cloud.mjs",
+    "uptimerobot:create": "node scripts/create-uptimerobot-monitor.mjs",
+    "build:electron": "tsc -b && vite build && node scripts/build-server.mjs && electron-builder",
+    "preview": "vite preview"
+  },
+  "build": {
+    "appId": "com.zflow.brain",
+    "productName": "ZFLOW Brain",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "server/**/*",
+      "node_modules/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "extraResources": [
+      {
+        "from": "dist-server/index.cjs",
+        "to": "server/index.cjs"
+      },
+      {
+        "from": "dist",
+        "to": "dist"
+      }
+    ]
+  },
+  "dependencies": {
+    "chokidar": "^3.6.0",
+    "clsx": "^2.1.1",
+    "cors": "^2.8.5",
+    "express": "^4.21.0",
+    "lucide-react": "^0.383.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.23.0",
+    "simple-git": "^3.27.0",
+    "tailwind-merge": "^2.3.0",
+    "ws": "^8.18.0",
+    "xterm": "^5.3.0",
+    "xterm-addon-fit": "^0.8.0",
+    "xterm-addon-web-links": "^0.9.0",
+    "zustand": "^4.5.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@types/ws": "^8.5.12",
+    "@vitejs/plugin-react": "^4.3.0",
+    "@vscode/ripgrep": "^1.18.0",
+    "autoprefixer": "^10.4.19",
+    "concurrently": "^9.0.1",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.28.0",
+    "postcss": "^8.4.38",
+    "tailwindcss": "^3.4.4",
+    "tsx": "^4.19.0",
+    "typescript": "^5.4.5",
+    "vite": "^5.3.1",
+    "wait-on": "^8.0.1"
+  }
+}

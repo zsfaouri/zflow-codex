@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-server
+release
+output
+.tmp-*
+.git
+.cache
+*.log
+npm-debug.log*
+Dockerfile*
+cloud
+*.tsbuildinfo
